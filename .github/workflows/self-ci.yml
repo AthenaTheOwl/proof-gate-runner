@@ -27,6 +27,9 @@ jobs:
         shell: bash
         run: bash tests/test_run_gates.sh
 
+      - name: exercise repaired reader
+        run: python tests/test_repaired_demo.py
+
   dogfood:
     name: composite action against this repo
     runs-on: ubuntu-latest

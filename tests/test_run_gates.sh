@@ -284,6 +284,14 @@ demo_clean_rc=$?
 check "demo on a clean tree exits 0" 0 "$demo_clean_rc"
 check_grep "demo on clean tree says clean" 'the scanned tree is clean' "$demo_clean"
 
+comparison="$work/comparison.txt"
+bash "$script" demo --compare-path "$repo_root/examples/repaired-demo" >"$comparison" 2>&1
+check "repaired fixture exits 0" 0 "$?"
+check_grep "all eight voice findings cleared" 'voice_lint *8 *0 *PASS' "$comparison"
+check_grep "both unreferenced requirements cleared" 'spec_check *2 *0 *PASS' "$comparison"
+bash "$script" demo --path "$repo_root/examples/repaired-demo" --compare-path "$repo_root/examples/demo-repo" >"$comparison" 2>&1
+check "a regression exits 1" 1 "$?"
+
 emit ""
 emit "summary: $pass passed, $fail failed"
 

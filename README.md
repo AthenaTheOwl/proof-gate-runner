@@ -38,6 +38,15 @@ top rule: voice_lint::banlist fired 6x (first at notes.txt:3)
 
 You see in one screen which bug classes a tree trips and how often, so a reviewer drowning in AI-generated PRs knows where to look first. Add `--path <dir>` to point the same run at any other tree.
 
+For a before-and-after review, run both gates against the original and repaired file reader.
+
+```bash
+python scripts/lib/gates.py demo --compare-path examples/repaired-demo
+python tests/test_repaired_demo.py
+```
+
+The first command shows eight voice findings falling to zero and two missing requirement references falling to zero. It returns the second tree's verdict. The second command exercises the repaired reader, including a timeout followed by success and a permanent error. For your own review, pass the original tree with `--path` and its revision with `--compare-path`.
+
 ## Live demo
 
 `streamlit_app.py` (repo root) wraps the same `demo` verb as an interactive page: it runs the v0 gates against the committed `examples/demo-repo` fixture, renders the ranked result, a per-finding table filterable by gate, and a paste-box to voice_lint your own text. It reads the committed gate code and fixture directly — no network, no secrets.

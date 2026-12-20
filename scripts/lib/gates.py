@@ -213,14 +213,27 @@ def run_demo(argv: Optional[list[str]] = None) -> int:
         default=None,
         help="tree to scan; default is the committed examples/demo-repo fixture",
     )
+    parser.add_argument(
+        "--compare-path", type=Path,
+        help="run the same gates against a second tree and exit with its verdict",
+    )
     args = parser.parse_args(argv)
 
     target = Path(args.path) if args.path else _demo_fixture_dir()
-    if not target.exists():
-        sys.stderr.write(f"proof-gates demo: path does not exist: {target}\n")
-        return 3
+    for path in (target, args.compare_path):
+        if path is not None and not path.exists():
+            sys.stderr.write(f"proof-gates demo: path does not exist: {path}\n")
+            return 3
 
     results = [_run_one(name, target) for name in REGISTRY]
+    if args.compare_path is not None:
+        after = [_run_one(name, args.compare_path) for name in REGISTRY]
+        sys.stdout.write(f"before: {target}\nafter:  {args.compare_path}\n\n")
+        sys.stdout.write(f"{'gate':<12} {'before':>6} {'after':>6}  after verdict\n")
+        for old, new in zip(results, after):
+            verdict = "PASS" if new.passed else "FAIL"
+            sys.stdout.write(f"{new.gate:<12} {len(old.findings):>6} {len(new.findings):>6}  {verdict}\n")
+        return 0 if all(r.passed for r in after) else 1
     sys.stdout.write(render_summary(results, target))
     return 0 if all(r.passed for r in results) else 1
 
