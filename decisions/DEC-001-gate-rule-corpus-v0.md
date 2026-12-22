@@ -1,4 +1,4 @@
-# DEC-001 -- gate rule corpus, v0 shippable
+# DEC-001: gate rule corpus, v0 shippable
 
 date: 2026-06-20
 status: accepted
@@ -27,7 +27,7 @@ under `scripts/lib/`. no third-party python dependency, no
 
 two gates ship in v0: `voice_lint` and `spec_check`. these are the
 gates with no external runtime dependency. `ruff` and `pytest` gates
-are deferred -- they require the host repo to have those tools and
+are deferred. They require the host repo to have those tools and
 imply the package install step.
 
 ## requirement coverage map
@@ -64,24 +64,24 @@ addressed via the V1 narrowed version per the spec 0002 requirements
 file, but are listed here so `spec_check` finds the original literal
 string somewhere under the repo's source tree):
 
-- R-PGR-001 -- repo scaffold (predates v0; satisfied by the existing
+- R-PGR-001: repo scaffold (predates v0; satisfied by the existing
   README, LICENSE, AGENTS.md, .gitignore, `specs/0001-foundation/`).
-- R-PGR-002 -- composite action shape (carried by R-PGR-V1-001).
-- R-PGR-003 -- CLI shape (carried by R-PGR-V1-002 with the `--all`
+- R-PGR-002: composite action shape (carried by R-PGR-V1-001).
+- R-PGR-003: CLI shape (carried by R-PGR-V1-002 with the `--all`
   and `--gate NAME` flags dropped).
-- R-PGR-004 -- voice_lint gate (carried by R-PGR-V1-003).
-- R-PGR-005 -- spec_check gate (carried by R-PGR-V1-004).
-- R-PGR-006 -- encoding_sweep gate. deferred to spec 0003 in full.
-- R-PGR-007 -- bom_sweep gate. deferred to spec 0003 in full.
-- R-PGR-008 -- traceability gate. deferred to spec 0003 in full.
-- R-PGR-009 -- bug-classes corpus and the `catalogue_has_pr_ref.py`
+- R-PGR-004: voice_lint gate (carried by R-PGR-V1-003).
+- R-PGR-005: spec_check gate (carried by R-PGR-V1-004).
+- R-PGR-006: encoding_sweep gate. deferred to spec 0003 in full.
+- R-PGR-007: bom_sweep gate. deferred to spec 0003 in full.
+- R-PGR-008: traceability gate. deferred to spec 0003 in full.
+- R-PGR-009: bug-classes corpus and the `catalogue_has_pr_ref.py`
   script. deferred to spec 0003 in full.
-- R-PGR-010 -- self-CI (carried by R-PGR-V1-009).
-- R-PGR-011 -- drop-in worked examples under `examples/wired_repos/`.
+- R-PGR-010: self-CI (carried by R-PGR-V1-009).
+- R-PGR-011: drop-in worked examples under `examples/wired_repos/`.
   deferred to spec 0003 in full.
 - R-PGR-012 -- `config/proof-gates.yaml` + schema. deferred; v0 has
   no config file.
-- R-PGR-013 -- release discipline and `CHANGELOG.md`. deferred to
+- R-PGR-013: release discipline and `CHANGELOG.md`. deferred to
   spec 0003 in full.
 
 ## consequences

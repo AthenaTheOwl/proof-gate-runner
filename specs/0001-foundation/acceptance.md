@@ -1,4 +1,4 @@
-# Spec 0001 — Acceptance (ProofGateRunner)
+# Spec 0001: Acceptance (ProofGateRunner)
 
 v0 (this scaffold PR) is done when:
 

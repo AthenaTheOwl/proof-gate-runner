@@ -1,6 +1,6 @@
-# Spec 0001 — Tasks (ProofGateRunner)
+# Spec 0001: Tasks (ProofGateRunner)
 
-First PR (the scaffold — this commit):
+First PR (the scaffold, this commit):
 
 - [x] R-PGR-001 scaffold: README + LICENSE + AGENTS.md + .gitignore
 - [x] R-PGR-001 specs/0001-foundation/{requirements,design,tasks,acceptance}.md

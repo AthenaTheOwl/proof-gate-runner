@@ -1,4 +1,4 @@
-# AGENTS.md — proof-gate-runner
+# AGENTS.md: proof-gate-runner
 
 Operating contract for AI agents (Claude, Codex, Cursor) working in this
 repo. Conventions match the rest of the AthenaTheOwl portfolio so an
