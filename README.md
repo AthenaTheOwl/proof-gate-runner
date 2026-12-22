@@ -4,15 +4,15 @@ A typed gate reads `notes.txt:3`, finds a banlist word, and fails the pull reque
 
 ## What it does
 
-AI-PR volume scaled past human-review capacity in 2026. The W22 voice review on this portfolio caught BOM artifacts and Latin-1 mojibake by hand — exactly the bug class a deterministic check catches the same way every time, and a person stops catching somewhere around the fifth PR.
+AI-PR volume scaled past human-review capacity in 2026. The W22 voice review on this portfolio caught BOM artifacts and Latin-1 mojibake by hand, exactly the bug class a deterministic check catches the same way every time, and a person stops catching somewhere around the fifth PR.
 
-proof-gate-runner is a drop-in GitHub Action that runs typed proof gates on every pull request. v0 ships two: `voice_lint` (banlist words and antithetical-reversal sentence shapes in `.md`/`.txt`/`.rst`) and `spec_check` (`R-*` requirement IDs declared in `specs/*/requirements.md` but referenced nowhere in the tree). The Action is one composite action plus a stdlib-only python entry point. No `pip install`, no third-party runtime, no Docker. Three more gates — `encoding_sweep`, `bom_sweep`, `traceability` — are scoped to spec 0003; the cut is recorded in `decisions/DEC-001-gate-rule-corpus-v0.md`.
+proof-gate-runner is a drop-in GitHub Action that runs typed proof gates on every pull request. v0 ships two: `voice_lint` (banlist words and antithetical-reversal sentence shapes in `.md`/`.txt`/`.rst`) and `spec_check` (`R-*` requirement IDs declared in `specs/*/requirements.md` but referenced nowhere in the tree). The Action is one composite action plus a stdlib-only python entry point. No `pip install`, no third-party runtime, no Docker. Three more gates (`encoding_sweep`, `bom_sweep`, `traceability`) are scoped to spec 0003; the cut is recorded in `decisions/DEC-001-gate-rule-corpus-v0.md`.
 
 The rules render to a catalogue rather than a scoreboard. Each repo runs its own gates against its own rules. The shared artifact is the rule, not the verdict.
 
 ## Try it
 
-One command, no arguments, no install. It runs both v0 gates against the committed `examples/demo-repo` fixture — planted on purpose with the bug classes the gates catch — and prints a ranked summary:
+One command, no arguments, no install. It runs both v0 gates against the committed `examples/demo-repo` fixture (planted on purpose with the bug classes the gates catch) and prints a ranked summary:
 
 ```bash
 bash scripts/run_gates.sh demo
@@ -49,7 +49,7 @@ The first command shows eight voice findings falling to zero and two missing req
 
 ## Live demo
 
-`streamlit_app.py` (repo root) wraps the same `demo` verb as an interactive page: it runs the v0 gates against the committed `examples/demo-repo` fixture, renders the ranked result, a per-finding table filterable by gate, and a paste-box to voice_lint your own text. It reads the committed gate code and fixture directly — no network, no secrets.
+`streamlit_app.py` (repo root) wraps the same `demo` verb as an interactive page: it runs the v0 gates against the committed `examples/demo-repo` fixture, renders the ranked result, a per-finding table filterable by gate, and a paste-box to voice_lint your own text. It reads the committed gate code and fixture directly, with no network, no secrets.
 
 <!-- live url: https://<app>.streamlit.app -->
 
@@ -109,8 +109,8 @@ The harness creates synthetic good/bad fixtures under a temp directory for each 
 
 The gate logic started as one-off scripts copied between repos. This is where it lives as a single Action:
 
-- [athena-site](https://github.com/AthenaTheOwl/athena-site) — runs `voice_lint` as an advisory PR gate; the portfolio's meta/control-plane repo.
-- [supplier-risk-rag-agent](https://github.com/AthenaTheOwl/supplier-risk-rag-agent) — shares the `R-*` requirement-ID convention that `spec_check` enforces.
+- [athena-site](https://github.com/AthenaTheOwl/athena-site): runs `voice_lint` as an advisory PR gate; the portfolio's meta/control-plane repo.
+- [supplier-risk-rag-agent](https://github.com/AthenaTheOwl/supplier-risk-rag-agent): shares the `R-*` requirement-ID convention that `spec_check` enforces.
 
 `voice_lint.py` and `spec_check.py` were the shared discipline before they were one repo. Each consumer kept its own copy and its own banlist; the catalogue is what they hold in common.
 
@@ -137,7 +137,7 @@ proof-gate-runner/
 
 ## Scope
 
-It runs deterministic checks, not LLM judgment, and it is not a security scanner — there are good ones. The niche is voice, spec, and encoding hygiene under AI-PR velocity. There is no hosted runner and no proof-gates.io: one GitHub Action, a small python entry point, and a catalogue.
+It runs deterministic checks, not LLM judgment, and it is not a security scanner (there are good ones). The niche is voice, spec, and encoding hygiene under AI-PR velocity. There is no hosted runner and no proof-gates.io: one GitHub Action, a small python entry point, and a catalogue.
 
 [Evidence applicability](catalogue/evidence-applicability.md) defines the scope of a passing gate and a small stale-receipt review exercise. Use it when a reviewer needs to distinguish historical success from checks that cover the current files and rule versions.
 

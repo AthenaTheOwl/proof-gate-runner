@@ -1,4 +1,4 @@
-# voice_lint -- rule rendering
+# voice_lint: rule rendering
 
 This page is the public rendering of the rules enforced by the
 `voice_lint` gate. The canonical source is the python constants in
