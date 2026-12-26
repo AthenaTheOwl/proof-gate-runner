@@ -6,13 +6,13 @@ A typed gate reads `notes.txt:3`, finds a banlist word, and fails the pull reque
 
 AI-PR volume scaled past human-review capacity in 2026. The W22 voice review on this portfolio caught BOM artifacts and Latin-1 mojibake by hand, exactly the bug class a deterministic check catches the same way every time, and a person stops catching somewhere around the fifth PR.
 
-proof-gate-runner is a drop-in GitHub Action that runs typed proof gates on every pull request. v0 ships two: `voice_lint` (banlist words and antithetical-reversal sentence shapes in `.md`/`.txt`/`.rst`) and `spec_check` (`R-*` requirement IDs declared in `specs/*/requirements.md` but referenced nowhere in the tree). The Action is one composite action plus a stdlib-only python entry point. No `pip install`, no third-party runtime, no Docker. Three more gates (`encoding_sweep`, `bom_sweep`, `traceability`) are scoped to spec 0003; the cut is recorded in `decisions/DEC-001-gate-rule-corpus-v0.md`.
+proof-gate-runner is a drop-in GitHub Action that runs typed proof gates on every pull request. v0 ships three: `voice_lint` (banlist words and antithetical-reversal sentence shapes in `.md`/`.txt`/`.rst`), `spec_check` (`R-*` requirement IDs declared in `specs/*/requirements.md` but referenced nowhere in the tree) and `chat_residue` (tracking parameters, citation tokens and unfilled template slots left by pasted chatbot text). The Action is one composite action plus a stdlib-only python entry point. No `pip install`, no third-party runtime, no Docker. Three more gates (`encoding_sweep`, `bom_sweep`, `traceability`) are scoped to spec 0003; the cut is recorded in `decisions/DEC-001-gate-rule-corpus-v0.md`.
 
 The rules render to a catalogue rather than a scoreboard. Each repo runs its own gates against its own rules. The shared artifact is the rule, not the verdict.
 
 ## Try it
 
-One command, no arguments, no install. It runs both v0 gates against the committed `examples/demo-repo` fixture (planted on purpose with the bug classes the gates catch) and prints a ranked summary:
+One command, no arguments, no install. It runs all three v0 gates against the committed `examples/demo-repo` fixture (planted on purpose with the bug classes the gates catch) and prints a ranked summary:
 
 ```bash
 bash scripts/run_gates.sh demo
@@ -21,12 +21,13 @@ bash scripts/run_gates.sh demo
 
 ```
 proof-gate-runner -- scanned .../examples/demo-repo
-2 gate(s), 10 finding(s), 2 gate(s) failing
+3 gate(s), 10 finding(s), 2 gate(s) failing
 
 gate         result findings  rules that fired
 ------------------------------------------------------------
 voice_lint   FAIL          8  voice_lint::banlist, voice_lint::reversal
 spec_check   FAIL          2  spec_check::unreferenced
+chat_residue pass          0  -
 
 findings ranked by rule:
     6x  voice_lint::banlist
@@ -38,7 +39,7 @@ top rule: voice_lint::banlist fired 6x (first at notes.txt:3)
 
 You see in one screen which bug classes a tree trips and how often, so a reviewer drowning in AI-generated PRs knows where to look first. Add `--path <dir>` to point the same run at any other tree.
 
-For a before-and-after review, run both gates against the original and repaired file reader.
+For a before-and-after review, run the gates against the original and repaired file reader.
 
 ```bash
 python scripts/lib/gates.py demo --compare-path examples/repaired-demo
@@ -77,14 +78,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: AthenaTheOwl/proof-gate-runner@v0
         with:
-          gates: voice_lint,spec_check
+          gates: voice_lint,spec_check,chat_residue
 ```
 
 Locally (no install step required, python 3 is the only runtime dependency):
 
 ```bash
 bash scripts/run_gates.sh --gates voice_lint --path .
-bash scripts/run_gates.sh --gates voice_lint,spec_check --path . --report report.md
+bash scripts/run_gates.sh --gates voice_lint,spec_check,chat_residue --path . --report report.md
 ```
 
 Or invoke the python entry point directly:
@@ -125,10 +126,13 @@ proof-gate-runner/
       gates.py        # dispatcher + Finding/GateResult + markdown report
       voice_lint.py
       spec_check.py
+      chat_residue.py
   catalogue/voice_lint.md
+  catalogue/chat_residue.md
   catalogue/evidence-applicability.md
   examples/demo-repo/         # planted fixture scanned by `run_gates.sh demo`
   decisions/DEC-001-gate-rule-corpus-v0.md
+  decisions/DEC-002-chat-residue-gate.md
   specs/0001-foundation/  specs/0002-design/
   .github/workflows/self-ci.yml
   tests/test_run_gates.sh

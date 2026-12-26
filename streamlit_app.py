@@ -1,10 +1,10 @@
 """proof-gate-runner -- live demo (Streamlit Community Cloud).
 
 Wraps the no-arg `demo` verb (scripts/lib/gates.py run_demo) as an
-interactive page. It runs the same v0 gates (voice_lint, spec_check)
-against the committed examples/demo-repo fixture and renders the same
-ranked result the terminal prints -- pass/fail per gate, findings ranked
-by rule, the top offender -- plus a per-finding table and a paste-box so
+interactive page. It runs the same v0 gates (voice_lint, spec_check,
+chat_residue) against the committed examples/demo-repo fixture and
+renders the same ranked result the terminal prints -- pass/fail per gate,
+findings ranked by rule, the top offender -- plus a per-finding table and a paste-box so
 you can voice_lint your own text. No network, no secrets: it reads the
 committed fixture and runs the committed gate code directly.
 
@@ -155,7 +155,8 @@ own_gates = st.multiselect(
     help=(
         "voice_lint scans your prose for banlist words + reversal shapes. "
         "spec_check needs a specs/*/requirements.md layout, so it only fires "
-        "if you upload a tree; on pasted prose it has nothing to scan."
+        "if you upload a tree; on pasted prose it has nothing to scan. "
+        "chat_residue flags what pasted chatbot text leaves behind."
     ),
 )
 
@@ -210,7 +211,7 @@ elif sample.strip():
     )
 
     own_counts = Counter(short_rule(f.rule_id) for f in own_findings)
-    if own_counts:
+    if own_failing:
         worst_rule, worst_n = own_counts.most_common(1)[0]
         st.warning(
             f"**FAIL** -- {len(own_findings)} finding(s). top rule: "
@@ -238,11 +239,14 @@ elif sample.strip():
             "**pass** -- no fail-severity findings. your text clears the "
             "selected gate(s)."
         )
+        # warn-only findings still deserve a look.
+        for f in own_findings:
+            st.caption(f"{f.severity}: {f.rule_id} line {f.line}: {f.message}")
 else:
     st.info("write some text above to run the gates against it.")
 
 st.caption(
-    "v0 ships voice_lint + spec_check. the gates + dispatcher live in "
+    "v0 ships voice_lint + spec_check + chat_residue. the gates + dispatcher live in "
     "`scripts/lib/`; this page runs them against the committed "
     "`examples/demo-repo`. repo: github.com/AthenaTheOwl/proof-gate-runner"
 )

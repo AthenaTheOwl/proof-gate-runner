@@ -34,6 +34,7 @@ from typing import Callable, Optional
 REGISTRY: dict[str, str] = {
     "voice_lint": "voice_lint:run",
     "spec_check": "spec_check:run",
+    "chat_residue": "chat_residue:run",
 }
 
 MARKER = "<!-- proof-gate-runner:summary -->"
