@@ -1,7 +1,8 @@
 # proof-gate-runner composite action (R-PGR-V1-001, R-PGR-V1-007).
 #
 # v0 scope per decisions/DEC-001-gate-rule-corpus-v0.md:
-#   gates available: voice_lint, spec_check
+#   gates available: voice_lint, spec_check, chat_residue
+#                    (chat_residue: decisions/DEC-002-chat-residue-gate.md)
 #   gate runtime:    python3 (stdlib only); no pip install
 #   pr comment:      step writes the rendered markdown to
 #                    $GITHUB_STEP_SUMMARY; cross-repo upsert via
@@ -12,7 +13,7 @@ description: run a small set of typed proof gates and write a markdown summary
 
 inputs:
   gates:
-    description: comma-separated gate names (currently voice_lint, spec_check)
+    description: comma-separated gate names (currently voice_lint, spec_check, chat_residue)
     required: true
   path:
     description: path to scan; defaults to the repository root

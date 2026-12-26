@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # tests/test_run_gates.sh -- offline harness for run_gates.sh and the
-# two v0 gates. Exercises real code paths against synthetic fixtures
+# v0 gates. Exercises real code paths against synthetic fixtures
 # (R-PGR-V1-010, R-PGR-V1-012). Runs on Linux CI and on Git Bash.
 
 set -u
@@ -291,6 +291,84 @@ check_grep "all eight voice findings cleared" 'voice_lint *8 *0 *PASS' "$compari
 check_grep "both unreferenced requirements cleared" 'spec_check *2 *0 *PASS' "$comparison"
 bash "$script" demo --path "$repo_root/examples/repaired-demo" --compare-path "$repo_root/examples/demo-repo" >"$comparison" 2>&1
 check "a regression exits 1" 1 "$?"
+
+# ---------------------------------------------------------------------------
+# 14. chat_residue -- each artefact token fails the gate
+# The tokens are split with '' so this file passes the gate it tests.
+# ---------------------------------------------------------------------------
+emit "case: chat_residue artefact tokens"
+utm='utm_''source='
+artefacts=(
+  "${utm}chatgpt" "${utm}chatgpt.com" "${utm}openai" "${utm}copilot"
+  "${utm}copilot.com" "${utm}ChatGPT" 'referrer=''grok.com'
+  'oai''cite' 'content''Reference[' 'turn0''search3' 'turn12''news4'
+  'turn1''view0' 'turn2''fetch7' '[INSERT''_NAME]' '{INSERT''_DATE}'
+  '<INSERT''_LINK>' '{{INSERT''_X}}' '2026''-XX-XX' '19''99-xx-xx'
+)
+n=0
+for token in "${artefacts[@]}"; do
+  n=$((n + 1))
+  dir="$work/cr_bad_$n"
+  mkdir -p "$dir"
+  printf 'value = "%s"\n' "$token" > "$dir/source.py"
+  report="$work/cr_bad_$n.md"
+  rc=$(run_gates chat_residue "$dir" "$report")
+  check "exit code 1 on artefact $n" 1 "$rc"
+  check_grep "artefact $n names the rule" 'chat_residue::artefact' "$report"
+done
+
+# ---------------------------------------------------------------------------
+# 15. chat_residue -- ordinary code and markdown produce no finding
+# ---------------------------------------------------------------------------
+emit "case: chat_residue false-positive fixture"
+cr_good="$work/cr_good"
+mkdir -p "$cr_good/node_modules" "$cr_good/catalogue"
+cat > "$cr_good/code.py" <<'PY'
+insert_at = 0
+value = row[name]
+other = "[your name]"
+PY
+cat > "$cr_good/schema.json" <<'JSON'
+{"enum": ["INSERT_AFTER", "INSERT_BEFORE"]}
+JSON
+cat > "$cr_good/doc.md" <<'MD'
+# doc
+
+see [source](http://example.invalid) and [link][ref].
+![your logo](logo.png) and `[your name]` in code.
+
+[url]: http://example.invalid
+
+```text
+[your name]
+```
+
+~~~~
+~~~
+[your name]
+~~~~
+MD
+printf '%s\n' 'oai''cite' > "$cr_good/node_modules/dep.js"
+printf '%s\n' 'oai''cite' > "$cr_good/catalogue/rules.md"
+printf 'oai''cite\0' > "$cr_good/blob.bin"
+report="$work/cr_good.md"
+rc=$(run_gates chat_residue "$cr_good" "$report")
+check "exit code 0 on ordinary code and markdown" 0 "$rc"
+check_grep "no chat_residue findings" '| chat_residue | pass | 0 |' "$report"
+
+# ---------------------------------------------------------------------------
+# 16. chat_residue -- a bare slot in prose warns and does not fail
+# ---------------------------------------------------------------------------
+emit "case: chat_residue placeholder warning"
+cr_warn="$work/cr_warn"
+mkdir -p "$cr_warn"
+printf 'Regards,\n[your name]\n' > "$cr_warn/letter.md"
+report="$work/cr_warn.md"
+out="$work/cr_warn.txt"
+bash "$script" --gates chat_residue --path "$cr_warn" --report "$report" >"$out" 2>&1
+check "exit code 0 on a placeholder warning" 0 "$?"
+check_grep "warning is counted on a passing row" '| chat_residue | pass | 1 |' "$report"
+check_grep "warning names the rule and line" '\[warn\] chat_residue::placeholder letter.md:2' "$out"
 
 emit ""
 emit "summary: $pass passed, $fail failed"

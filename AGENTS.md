@@ -8,10 +8,11 @@ recognizes the shape.
 ## What this repo is
 
 A drop-in GitHub Action plus a stdlib-only python entry point that runs
-typed proof gates on a codebase. v0 ships two gates: `voice_lint` and
-`spec_check`. Three more (`encoding_sweep`, `bom_sweep`, `traceability`)
+typed proof gates on a codebase. v0 ships three gates: `voice_lint`,
+`spec_check` and `chat_residue`. Three more (`encoding_sweep`, `bom_sweep`, `traceability`)
 are scoped to spec 0003. The scope cut is recorded in
-`decisions/DEC-001-gate-rule-corpus-v0.md`.
+`decisions/DEC-001-gate-rule-corpus-v0.md`; `chat_residue` is recorded
+in `decisions/DEC-002-chat-residue-gate.md`.
 
 ## Roles you may see in tasks
 
@@ -44,6 +45,8 @@ that regresses the gate against this repo, CI fails.
   can override by pointing `--path` at one of them directly)
 - `spec_check` on every `R-PGR-*` ID declared under
   `specs/*/requirements.md`
+- `chat_residue` on every UTF-8 text file, with the same skipped
+  directories as `voice_lint`; see `catalogue/chat_residue.md`
 
 Deferred to spec 0003: `ruff`, `pytest`, `encoding_sweep`, `bom_sweep`,
 `traceability`, the bug-classes corpus, and the

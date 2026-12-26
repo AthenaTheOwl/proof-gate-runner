@@ -41,7 +41,7 @@ jobs:
         id: gates
         uses: ./
         with:
-          gates: voice_lint,spec_check
+          gates: voice_lint,spec_check,chat_residue
           path: .
 
       - name: confirm report file exists
